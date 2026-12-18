@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Reports &amp; Analytics — TALENT AI{% endblock %}
+{% block page_title %}Reports &amp; Recruitment Analytics{% endblock %}
+{% block page_subtitle %}Matching statistics, shortlisted vs rejected ratio, skills distribution &amp; downloadable reports{% endblock %}
+
+{% block content %}
+<!-- Summary Metrics & Downloadable Reports -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="small text-white-50">Total Resumes Processed</div>
+            <div class="fs-2 fw-bold text-white mt-1">{{ stats.total_processed }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="small text-white-50">Average Match Score</div>
+            <div class="fs-2 fw-bold text-info mt-1">{{ stats.avg_match }}%</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="small text-white-50">Shortlisted vs Rejected</div>
+            <div class="fs-4 fw-bold mt-1">
+                <span class="text-success">{{ stats.shortlisted }}</span>
+                <span class="text-white-50">/</span>
+                <span class="text-danger">{{ stats.rejected }}</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card d-flex flex-column justify-content-between">
+            <div class="small text-white-50 mb-2">Download Reports</div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('export_pdf', scope='all') }}" class="btn btn-sm btn-danger flex-grow-1"><i class="bi bi-filetype-pdf me-1"></i> PDF</a>
+                <a href="{{ url_for('export_csv', scope='all') }}" class="btn btn-sm btn-success flex-grow-1"><i class="bi bi-filetype-csv me-1"></i> CSV</a>
+                <a href="{{ url_for('export_pdf', scope='shortlisted') }}" class="btn btn-sm btn-outline-info" title="Shortlisted PDF"><i class="bi bi-bookmark-check"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Analytics Charts -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="glass-panel p-4 h-100">
+            <h6 class="fw-bold text-white mb-3"><i class="bi bi-pie-chart-fill text-info me-2"></i>Shortlisted vs Rejected</h6>
+            <div style="height: 250px;"><canvas id="shortlistChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="glass-panel p-4 h-100">
+            <h6 class="fw-bold text-white mb-3"><i class="bi bi-bar-chart-fill text-info me-2"></i>Skills Distribution</h6>
+            <div style="height: 250px;"><canvas id="skillsDistChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="glass-panel p-4 h-100">
+            <h6 class="fw-bold text-white mb-3"><i class="bi bi-calendar3 text-info me-2"></i>Monthly Screening Activity</h6>
+            <div style="height: 250px;"><canvas id="monthlyChart"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- Candidate Ranking Table -->
+<div class="glass-panel p-0 overflow-hidden">
+    <div class="p-3 border-bottom border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold text-white mb-0"><i class="bi bi-table text-info me-2"></i>Candidate Matching Statistics ({{ candidates|length }})</h6>
+        <a href="{{ url_for('export_csv', scope='shortlisted') }}" class="btn btn-sm btn-outline-success">Export Shortlisted CSV</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-dark-custom table-hover align-middle mb-0 small">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Candidate</th>
+                    <th>Applied Role</th>
+                    <th>Exp</th>
+                    <th>Match %</th>
+                    <th>Status</th>
+                    <th>Recommendation</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in candidates %}
+                <tr>
+                    <td class="fw-bold text-info">#{{ loop.index }}</td>
+                    <td>
+                        <a href="{{ url_for('candidate_profile', candidate_id=c.id) }}" class="fw-bold text-white text-decoration-none">{{ c.full_name }}</a>
+                        <div class="text-white-50">{{ c.email }}</div>
+                    </td>
+                    <td>{{ c.applied_job_role }}</td>
+                    <td>{{ c.experience_years }} yrs</td>
+                    <td><span class="score-pill {% if c.match_score >= 75 %}score-high{% elif c.match_score >= 55 %}score-mid{% elif c.match_score >= 40 %}score-warn{% else %}score-low{% endif %}">{{ c.match_score }}%</span></td>
+                    <td><span class="badge {% if c.status == 'Shortlisted' %}bg-success{% elif c.status == 'Rejected' %}bg-danger{% else %}bg-primary{% endif %}">{{ c.status }}</span></td>
+                    <td class="text-white-50">{{ c.recommendation }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center py-4 text-white-50">No screening data available yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    Chart.defaults.color = "#cbd5e1";
+
+    new Chart(document.getElementById("shortlistChart"), {
+        type: "doughnut",
+        data: {
+            labels: ["Shortlisted", "Rejected", "Analyzed"],
+            datasets: [{
+                data: [{{ stats.shortlisted }}, {{ stats.rejected }}, {{ stats.pending }}],
+                backgroundColor: ["#10b981", "#ef4444", "#6366f1"],
+                borderWidth: 0
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+    });
+
+    const sLabels = {{ top_skills_labels | tojson }};
+    const sValues = {{ top_skills_values | tojson }};
+    new Chart(document.getElementById("skillsDistChart"), {
+        type: "bar",
+        data: {
+            labels: sLabels.length ? sLabels : ["No Data"],
+            datasets: [{ label: "Resumes", data: sValues.length ? sValues : [0], backgroundColor: "#8b5cf6", borderRadius: 6 }]
+        },
+        options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "rgba(148,163,184,0.1)" } }, y: { grid: { display: false } } }
+        }
+    });
+
+    const mLabels = {{ monthly_labels | tojson }};
+    const mValues = {{ monthly_values | tojson }};
+    new Chart(document.getElementById("monthlyChart"), {
+        type: "line",
+        data: {
+            labels: mLabels.length ? mLabels : ["Current"],
+            datasets: [{
+                label: "Resumes Screened",
+                data: mValues.length ? mValues : [0],
+                borderColor: "#38bdf8",
+                backgroundColor: "rgba(56, 189, 248, 0.2)",
+                fill: true,
+                tension: 0.35
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "rgba(148,163,184,0.1)" } }, x: { grid: { display: false } } }
+        }
+    });
+});
+</script>
+{% endblock %}

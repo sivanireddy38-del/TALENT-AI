@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% set auth_page = True %}
+{% block title %}Sign In — TALENT AI{% endblock %}
+
+{% block auth_content %}
+<div class="auth-bg">
+    <div class="auth-card row g-0" style="max-width: 1020px; width: 100%;">
+        <!-- Left Hero & AI Illustration -->
+        <div class="col-lg-6 auth-hero d-flex flex-column justify-content-between text-white">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <div class="brand-icon"><i class="bi bi-cpu-fill"></i></div>
+                    <div>
+                        <div class="fw-bold fs-4 lh-1">TALENT AI</div>
+                        <small class="text-white-50">Smart AI Resume Screening</small>
+                    </div>
+                </div>
+                <h2 class="fw-bold mb-2">Welcome to Smarter Hiring</h2>
+                <p class="text-white-50 small mb-4">
+                    Automate resume extraction, match candidates against job descriptions with NLP &amp; TF-IDF scoring, and manage your hiring pipeline effortlessly.
+                </p>
+                <div class="text-center my-3">
+                    <img src="{{ url_for('static', filename='images/ai_recruitment_hero.svg') }}" alt="AI Recruitment Illustration" class="img-fluid" style="max-height: 240px;">
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-3 small text-white-50 pt-3 border-top border-white border-opacity-10">
+                <span><i class="bi bi-check-circle-fill text-info me-1"></i> PDF, DOC &amp; DOCX</span>
+                <span><i class="bi bi-check-circle-fill text-info me-1"></i> Skill Gap Detection</span>
+                <span><i class="bi bi-check-circle-fill text-info me-1"></i> Candidate Ranking</span>
+            </div>
+        </div>
+
+        <!-- Right Login Form -->
+        <div class="col-lg-6 p-4 p-md-5 d-flex flex-column justify-content-center">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="mb-4">
+                <h3 class="fw-bold text-white mb-1">Sign In to Your Workspace</h3>
+                <p class="small text-white-50 mb-0">Enter your recruiter credentials to access TALENT AI</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('login', next=request.args.get('next')) }}">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-white-50">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark border-secondary text-white-50"><i class="bi bi-envelope"></i></span>
+                        <input type="email" name="email" id="loginEmail" class="form-control" placeholder="hr@talentai.io" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-white-50">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark border-secondary text-white-50"><i class="bi bi-lock"></i></span>
+                        <input type="password" name="password" id="loginPassword" class="form-control" placeholder="Enter your password" required>
+                        <button class="btn btn-outline-secondary" type="button" data-toggle-password="loginPassword" title="Show/Hide Password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-4 small">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="remember_me" id="rememberMe">
+                        <label class="form-check-label text-white-50" for="rememberMe">Remember Me</label>
+                    </div>
+                    <button type="button" class="btn btn-link btn-sm p-0 text-info text-decoration-none" data-bs-toggle="modal" data-bs-target="#forgotModal">
+                        Forgot Password?
+                    </button>
+                </div>
+
+                <button type="submit" class="btn btn-talent w-100 py-2 fs-6 mb-3">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Login
+                </button>
+            </form>
+
+            <div class="text-center small text-white-50 mb-4">
+                New to TALENT AI? <a href="{{ url_for('register') }}" class="text-info fw-semibold text-decoration-none">Create New Account</a>
+            </div>
+
+            <div class="p-3 rounded-3 border border-secondary border-opacity-50" style="background: rgba(30, 41, 59, 0.45);">
+                <div class="small text-white-50 mb-2">
+                    <i class="bi bi-lightning-fill text-warning me-1"></i> Quick Demo Account:
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-info w-100" onclick="fillDemoLogin()">
+                    Auto-Fill Demo Recruiter (hr@talentai.io / Hr@123)
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Forgot Password Modal -->
+<div class="modal fade" id="forgotModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <form method="POST" action="{{ url_for('forgot_password') }}">
+                <div class="modal-header">
+                    <h6 class="modal-title fw-bold"><i class="bi bi-key text-info me-2"></i>Reset Password</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-white-50">Enter your registered email address and set a new password.</p>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Email Address</label>
+                        <input type="email" name="reset_email" class="form-control" placeholder="hr@talentai.io" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">New Password (min 6 chars)</label>
+                        <input type="password" name="new_password" class="form-control" minlength="6" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-talent">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function fillDemoLogin() {
+    document.getElementById("loginEmail").value = "hr@talentai.io";
+    document.getElementById("loginPassword").value = "Hr@123";
+}
+</script>
+{% endblock %}

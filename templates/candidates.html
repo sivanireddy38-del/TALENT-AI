@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Candidate Management — TALENT AI{% endblock %}
+{% block page_title %}Candidate Management{% endblock %}
+{% block page_subtitle %}Search, filter by skills &amp; experience, view profiles, shortlist or reject applicants{% endblock %}
+
+{% block content %}
+<!-- Search & Filters -->
+<div class="glass-panel p-3 mb-4">
+    <form method="GET" action="{{ url_for('candidates_page') }}" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold text-white-50">Search Candidates</label>
+            <input type="text" name="q" class="form-control form-control-sm" value="{{ filters.q }}" placeholder="Name, email, or job role...">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold text-white-50">Filter by Skill</label>
+            <select name="skill" class="form-select form-select-sm">
+                <option value="">All Skills</option>
+                {% for sk in skills_vocab %}
+                <option value="{{ sk }}" {% if filters.skill == sk %}selected{% endif %}>{{ sk }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold text-white-50">Min Experience (Yrs)</label>
+            <input type="number" step="0.5" min="0" name="min_exp" class="form-control form-control-sm" value="{{ filters.min_exp }}" placeholder="e.g., 2">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold text-white-50">Status</label>
+            <select name="status" class="form-select form-select-sm">
+                <option value="">All Statuses</option>
+                {% for st in ['Analyzed', 'Shortlisted', 'Rejected'] %}
+                <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-sm btn-talent flex-grow-1">Apply</button>
+            <a href="{{ url_for('candidates_page') }}" class="btn btn-sm btn-outline-light">Reset</a>
+        </div>
+    </form>
+</div>
+
+<!-- Candidate Profile Cards Grid -->
+<div class="row g-4">
+    {% for c in candidates %}
+    <div class="col-md-6 col-xl-4">
+        <div class="glass-panel glass-hover p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <h5 class="fw-bold text-white mb-0">{{ c.full_name }}</h5>
+                        <div class="small text-white-50">{{ c.email }}</div>
+                    </div>
+                    <span class="score-pill {% if c.match_score >= 75 %}score-high{% elif c.match_score >= 55 %}score-mid{% elif c.match_score >= 40 %}score-warn{% else %}score-low{% endif %}">
+                        {{ c.match_score }}%
+                    </span>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 align-items-center my-2 small">
+                    <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25">{{ c.applied_job_role }}</span>
+                    <span class="badge {% if c.status == 'Shortlisted' %}bg-success{% elif c.status == 'Rejected' %}bg-danger{% else %}bg-secondary{% endif %}">
+                        {{ c.status }}
+                    </span>
+                </div>
+
+                <div class="small text-white-50 mb-3">
+                    <i class="bi bi-briefcase text-info me-1"></i> Experience: <strong class="text-white">{{ c.experience_years }} yrs</strong>
+                    &bull; {{ c.original_filename }}
+                </div>
+
+                <div class="mb-3">
+                    {% for sk in c.extracted_skills[:5] %}
+                    <span class="skill-chip">{{ sk }}</span>
+                    {% endfor %}
+                    {% if c.extracted_skills|length > 5 %}
+                    <span class="small text-white-50">+{{ c.extracted_skills|length - 5 }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="pt-3 border-top border-secondary border-opacity-25 d-flex flex-wrap gap-2">
+                <a href="{{ url_for('candidate_profile', candidate_id=c.id) }}" class="btn btn-sm btn-talent flex-grow-1">
+                    <i class="bi bi-person-lines-fill me-1"></i> View Full Profile
+                </a>
+                <form method="POST" action="{{ url_for('update_candidate_status', candidate_id=c.id) }}" class="d-inline">
+                    <input type="hidden" name="status" value="Shortlisted">
+                    <button type="submit" class="btn btn-sm btn-outline-success" title="Shortlist Candidate">
+                        <i class="bi bi-bookmark-check"></i> Shortlist
+                    </button>
+                </form>
+                <form method="POST" action="{{ url_for('update_candidate_status', candidate_id=c.id) }}" class="d-inline">
+                    <input type="hidden" name="status" value="Rejected">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Reject Candidate">
+                        <i class="bi bi-x-circle"></i> Reject
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="glass-panel p-5 text-center">
+            <i class="bi bi-people display-4 text-info d-block mb-2"></i>
+            <h5 class="text-white">No Candidates Found</h5>
+            <p class="small text-white-50">Try clearing filters or upload resumes on the Resume Screening page.</p>
+            <a href="{{ url_for('screening') }}" class="btn btn-talent">Screen Resumes</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if pagination and pagination.total_pages > 1 %}
+<div class="d-flex justify-content-between align-items-center mt-4 glass-panel p-3">
+    <div class="small text-white-50">
+        Showing page <strong class="text-white">{{ pagination.page }}</strong> of <strong class="text-white">{{ pagination.total_pages }}</strong> ({{ pagination.total_items }} candidates)
+    </div>
+    <div class="d-flex gap-2">
+        {% if pagination.page > 1 %}
+        <a href="{{ url_for('candidates_page', page=pagination.page - 1, q=filters.q, skill=filters.skill, min_exp=filters.min_exp, status=filters.status, job_id=filters.job_id) }}" class="btn btn-sm btn-outline-info">Previous</a>
+        {% endif %}
+        {% if pagination.page < pagination.total_pages %}
+        <a href="{{ url_for('candidates_page', page=pagination.page + 1, q=filters.q, skill=filters.skill, min_exp=filters.min_exp, status=filters.status, job_id=filters.job_id) }}" class="btn btn-sm btn-outline-info">Next</a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

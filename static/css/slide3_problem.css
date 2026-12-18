@@ -1,0 +1,172 @@
+/* ==========================================================================
+   SLIDE 3 — Problem Statement (Dark Crimson & Amber Infographic)
+   ========================================================================== */
+
+.slide-3-problem {
+  display: flex;
+  align-items: flex-start;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(244, 63, 94, 0.22), transparent 46%),
+    radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.18), transparent 46%),
+    linear-gradient(145deg, #13060c 0%, #1d0914 55%, #0d0714 100%);
+}
+
+.s3p-container {
+  max-width: 1260px;
+  width: 100%;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.s3p-header {
+  max-width: 780px;
+}
+
+.s3p-alert-pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: #fb7185;
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(251, 113, 133, 0.35);
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.s3p-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3.4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.08;
+  color: #fff1f2;
+  margin-bottom: 8px;
+}
+
+.s3p-sub {
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: #fda4af;
+}
+
+/* Infographic Stat Strip */
+.s3p-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.s3p-stat-card {
+  background: rgba(30, 11, 20, 0.75);
+  border: 1px solid rgba(251, 113, 133, 0.28);
+  border-radius: 16px;
+  padding: 15px 16px;
+  backdrop-filter: blur(12px);
+}
+
+.s3p-stat-num {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.s3p-stat-label {
+  font-size: 0.84rem;
+  color: #fecdd3;
+  margin-bottom: 12px;
+}
+
+.s3p-meter {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.s3p-meter-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.slide-3-problem.is-active .s3p-meter-fill {
+  width: var(--w);
+}
+
+.s3p-meter-fill.rose { background: linear-gradient(90deg, #e11d48, #fb7185); }
+.s3p-meter-fill.amber { background: linear-gradient(90deg, #d97706, #fbbf24); }
+.s3p-meter-fill.coral { background: linear-gradient(90deg, #f43f5e, #fb923c); }
+.s3p-meter-fill.orange { background: linear-gradient(90deg, #ea580c, #facc15); }
+
+/* 4 Challenge Callouts */
+.s3p-challenges-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.s3p-challenge {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 15px 18px;
+  border-radius: 16px;
+  background: rgba(24, 9, 17, 0.72);
+  border: 1px solid rgba(251, 191, 36, 0.22);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.s3p-challenge:hover {
+  transform: translateY(-3px);
+  border-color: rgba(251, 113, 133, 0.55);
+}
+
+.s3p-ch-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(244, 63, 94, 0.16);
+  border: 1px solid rgba(251, 113, 133, 0.35);
+  color: #fb7185;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.s3p-ch-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.s3p-challenge h2 {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 5px;
+}
+
+.s3p-challenge p {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+@media (max-width: 960px) {
+  .s3p-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .s3p-challenges-grid {
+    grid-template-columns: 1fr;
+  }
+}

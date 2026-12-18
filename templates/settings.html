@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Settings &amp; Profile — TALENT AI{% endblock %}
+{% block page_title %}Settings &amp; User Profile{% endblock %}
+{% block page_subtitle %}Edit personal information, notification settings, change password or sign out{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="glass-panel p-4 h-100">
+            <h6 class="fw-bold text-white mb-3"><i class="bi bi-person-gear text-info me-2"></i>Personal Information &amp; Notifications</h6>
+            <form method="POST" action="{{ url_for('settings') }}">
+                <input type="hidden" name="action" value="profile">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-white-50">Full Name</label>
+                    <input type="text" name="full_name" class="form-control" value="{{ current_user.full_name }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-white-50">Email Address</label>
+                    <input type="email" class="form-control" value="{{ current_user.email }}" disabled>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-white-50">Company Name</label>
+                        <input type="text" name="company_name" class="form-control" value="{{ current_user.company_name }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-white-50">Phone Number</label>
+                        <input type="tel" name="phone" class="form-control" value="{{ current_user.phone }}">
+                    </div>
+                </div>
+
+                <div class="border-top border-secondary border-opacity-25 pt-3 mb-3">
+                    <div class="small fw-semibold text-white mb-2">Notification Settings</div>
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" name="notify_email" id="nEmail" {% if current_user.notify_email %}checked{% endif %}>
+                        <label class="form-check-label small text-white-50" for="nEmail">Email alerts for completed resume screening</label>
+                    </div>
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" name="notify_shortlist" id="nShort" {% if current_user.notify_shortlist %}checked{% endif %}>
+                        <label class="form-check-label small text-white-50" for="nShort">Notifications when candidates are shortlisted</label>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" name="notify_weekly" id="nWeekly" {% if current_user.notify_weekly %}checked{% endif %}>
+                        <label class="form-check-label small text-white-50" for="nWeekly">Weekly recruitment analytics summary</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-talent">Save Profile &amp; Preferences</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="glass-panel p-4 mb-4">
+            <h6 class="fw-bold text-white mb-3"><i class="bi bi-shield-lock text-info me-2"></i>Change Password</h6>
+            <form method="POST" action="{{ url_for('settings') }}">
+                <input type="hidden" name="action" value="password">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-white-50">Current Password</label>
+                    <input type="password" name="current_password" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-white-50">New Password (min 6 chars)</label>
+                    <input type="password" name="new_password" class="form-control" minlength="6" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold text-white-50">Confirm New Password</label>
+                    <input type="password" name="confirm_password" class="form-control" minlength="6" required>
+                </div>
+                <button type="submit" class="btn btn-outline-info">Update Password</button>
+            </form>
+        </div>
+
+        <div class="glass-panel p-4">
+            <h6 class="fw-bold text-white mb-2"><i class="bi bi-box-arrow-right text-danger me-2"></i>Account Session</h6>
+            <p class="small text-white-50 mb-3">
+                Member since: <strong>{{ current_user.created_at }}</strong>
+            </p>
+            <a href="{{ url_for('logout') }}" class="btn btn-danger">
+                <i class="bi bi-box-arrow-right me-1"></i> Logout
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

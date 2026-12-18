@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXORA AI — AI Resume Screening System</title>
+
+  <!-- Typography: Display, Editorial Serif, Sans & Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Shell + Individual Slide Stylesheets -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/presentation.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/slide1.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/slide2.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/slide3_problem.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/slide4_solution.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/slide5_dashboard.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/slide6_conclusion.css') }}" />
+
+  <!-- Chart.js for Interactive Pie & Bar Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+<body data-slide="1">
+  <!-- Progress Bar -->
+  <div class="pres-progress-track" aria-hidden="true">
+    <div class="pres-progress-fill" id="pres-progress-fill"></div>
+  </div>
+
+  <!-- Top Presentation HUD -->
+  <header class="pres-hud">
+    <div class="brand-pill">
+      <span class="brand-dot"></span>
+      <span>NEXORA AI</span>
+    </div>
+
+    <nav class="slide-indicators" aria-label="Slide Navigation">
+      <div class="indicator-dots">
+        <button type="button" class="ind-dot active" data-goto="0" title="01: Team Introduction" aria-label="Slide 1"></button>
+        <button type="button" class="ind-dot" data-goto="1" title="02: Project Introduction" aria-label="Slide 2"></button>
+        <button type="button" class="ind-dot" data-goto="2" title="03: Problem Statement" aria-label="Slide 3"></button>
+        <button type="button" class="ind-dot" data-goto="3" title="04: Our AI Solution" aria-label="Slide 4"></button>
+        <button type="button" class="ind-dot" data-goto="4" title="05: Live Dashboard" aria-label="Slide 5"></button>
+        <button type="button" class="ind-dot" data-goto="5" title="06: Final Results & Conclusion" aria-label="Slide 6"></button>
+      </div>
+      <span class="ind-counter" id="slide-counter">01/06</span>
+    </nav>
+  </header>
+
+  <!-- Full-Screen 6-Slide Horizontal Track -->
+  <main class="presentation-viewport" id="presentation-viewport">
+    <div class="slides-track" id="slides-track">
+      {% include 'slides/slide1.html' %}
+      {% include 'slides/slide2.html' %}
+      {% include 'slides/slide3_problem.html' %}
+      {% include 'slides/slide4_solution.html' %}
+      {% include 'slides/slide5_dashboard.html' %}
+      {% include 'slides/slide6_conclusion.html' %}
+    </div>
+  </main>
+
+  <!-- Global Bottom Navigation -->
+  <footer class="pres-bottom-nav">
+    <button type="button" id="global-prev-btn" class="nav-btn nav-btn-prev" data-action="prev-slide" disabled aria-label="Previous Slide">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span>Previous</span>
+    </button>
+
+    <span class="kbd-hint">Use &larr; / &rarr; arrow keys or swipe to navigate</span>
+
+    <button type="button" id="global-next-btn" class="nav-btn nav-btn-next" data-action="next-slide" aria-label="Next Slide">
+      <span>Next</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+        <polyline points="12 5 19 12 12 19"></polyline>
+      </svg>
+    </button>
+  </footer>
+
+  <!-- Shell + Slide Scripts -->
+  <script src="{{ url_for('static', filename='js/presentation.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/slide1.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/slide2.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/slide3_problem.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/slide4_solution.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/slide5_dashboard.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/slide6_conclusion.js') }}" defer></script>
+</body>
+</html>

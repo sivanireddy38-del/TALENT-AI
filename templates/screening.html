@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Resume Screening — TALENT AI{% endblock %}
+{% block page_title %}Resume Upload &amp; AI Screening{% endblock %}
+{% block page_subtitle %}Upload single or multiple resumes (PDF, DOC, DOCX, TXT) and match against job criteria{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="glass-panel p-4">
+            <h5 class="fw-bold text-white mb-3"><i class="bi bi-cloud-arrow-up-fill text-info me-2"></i>Screen Candidate Resumes</h5>
+            <form method="POST" action="{{ url_for('screening') }}" enctype="multipart/form-data" id="screeningForm">
+                <!-- Job Role Selection -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-white-50">Select Saved Job Role (Optional Auto-Fill)</label>
+                        <select name="job_id" id="jobSelect" class="form-select">
+                            <option value="">Custom Job Role / Manual Input</option>
+                            {% for jb in jobs %}
+                            <option value="{{ jb.id }}">{{ jb.title }} ({{ jb.company_name }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold text-white-50">Job Role Title</label>
+                        <input type="text" name="job_role" id="jobRoleInput" class="form-control" placeholder="e.g., AI / Machine Learning Engineer" required>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-8">
+                        <label class="form-label small fw-semibold text-white-50">Required Skills (comma-separated)</label>
+                        <input type="text" name="required_skills" id="reqSkillsInput" class="form-control" placeholder="Python, Flask, Machine Learning, SQL, AWS, Docker" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold text-white-50">Experience Required (Years)</label>
+                        <input type="number" step="0.5" min="0" name="experience_required" id="expReqInput" class="form-control" value="2">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-white-50">Job Description</label>
+                    <textarea name="job_description" id="jobDescInput" class="form-control" rows="3" placeholder="Paste the job description or key responsibilities here..." required></textarea>
+                </div>
+
+                <!-- Drag and Drop Upload Area -->
+                <div class="dropzone mb-3" id="resumeDropzone">
+                    <i class="bi bi-file-earmark-arrow-up display-4 text-info d-block mb-2"></i>
+                    <div class="fw-bold text-white">Drag &amp; drop resumes here or click to browse</div>
+                    <div class="small text-white-50 mt-1">Supports <strong>PDF</strong>, <strong>DOC</strong>, <strong>DOCX</strong>, and <strong>TXT</strong> &bull; Multiple files allowed (Max 10 MB each)</div>
+                    <input type="file" id="resumeInput" name="resumes" multiple accept=".pdf,.doc,.docx,.txt" class="d-none">
+                </div>
+
+                <div id="selectedFilesBox" class="mb-3"></div>
+
+                <!-- Upload Progress Indicator -->
+                <div class="mb-3 d-none" id="uploadProgressWrap">
+                    <div class="d-flex justify-content-between small text-info mb-1">
+                        <span><i class="bi bi-cpu me-1"></i> Extracting text, identifying skills &amp; computing AI match score...</span>
+                        <span id="uploadProgressPct">85%</span>
+                    </div>
+                    <div class="progress" style="height: 10px; background: rgba(15,23,42,0.8);">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated bg-info" style="width: 85%;"></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-talent w-100 py-2 fs-6">
+                    <i class="bi bi-stars me-1"></i> Analyze Resume(s)
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="glass-panel p-4 mb-4">
+            <h6 class="fw-bold text-white mb-2"><i class="bi bi-lightning-charge-fill text-warning me-2"></i>Quick Demo Samples</h6>
+            <p class="small text-white-50 mb-3">
+                Want to test immediately? Screen the 3 built-in sample resumes (PDF, DOCX, TXT) in one click.
+            </p>
+            <form method="POST" action="{{ url_for('load_samples') }}">
+                <button type="submit" class="btn btn-outline-info w-100">
+                    <i class="bi bi-collection me-1"></i> Screen 3 Sample Resumes
+                </button>
+            </form>
+        </div>
+
+        <div class="glass-panel p-4">
+            <h6 class="fw-bold text-white mb-2"><i class="bi bi-tags-fill text-info me-2"></i>AI-Monitored Technical Skills</h6>
+            <div class="mt-2">
+                {% for sk in skills_vocab %}
+                <span class="skill-chip">{{ sk }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const jobsPayload = {{ jobs_payload | tojson }};
+    const jobSelect = document.getElementById("jobSelect");
+    const roleInput = document.getElementById("jobRoleInput");
+    const skillsInput = document.getElementById("reqSkillsInput");
+    const expInput = document.getElementById("expReqInput");
+    const descInput = document.getElementById("jobDescInput");
+
+    jobSelect.addEventListener("change", () => {
+        const picked = jobsPayload.find(j => String(j.id) === jobSelect.value);
+        if (picked) {
+            roleInput.value = picked.title;
+            skillsInput.value = picked.required_skills;
+            expInput.value = picked.experience_required;
+            descInput.value = picked.description;
+        }
+    });
+
+    const dropzone = document.getElementById("resumeDropzone");
+    const input = document.getElementById("resumeInput");
+    const box = document.getElementById("selectedFilesBox");
+    const form = document.getElementById("screeningForm");
+    const progressWrap = document.getElementById("uploadProgressWrap");
+
+    function renderFiles(files) {
+        box.innerHTML = "";
+        Array.from(files || []).forEach(f => {
+            const badge = document.createElement("span");
+            badge.className = "badge bg-primary bg-opacity-25 text-info border border-info border-opacity-50 me-2 mb-2 px-3 py-2";
+            badge.textContent = `${f.name} (${(f.size / 1024).toFixed(1)} KB)`;
+            box.appendChild(badge);
+        });
+    }
+
+    dropzone.addEventListener("click", () => input.click());
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        if (e.dataTransfer && e.dataTransfer.files.length > 0) {
+            input.files = e.dataTransfer.files;
+            renderFiles(input.files);
+        }
+    });
+    input.addEventListener("change", () => renderFiles(input.files));
+
+    form.addEventListener("submit", (e) => {
+        if (!input.files || input.files.length === 0) {
+            e.preventDefault();
+            alert("Please select at least one resume file to analyze.");
+            return;
+        }
+        progressWrap.classList.remove("d-none");
+    });
+});
+</script>
+{% endblock %}

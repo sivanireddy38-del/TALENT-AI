@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — TALENT AI{% endblock %}
+{% block page_title %}Recruitment Command Dashboard{% endblock %}
+{% block page_subtitle %}Welcome back, {{ current_user.full_name }} ({{ current_user.company_name }}){% endblock %}
+
+{% block content %}
+<!-- Welcome Banner & Quick Actions -->
+<div class="glass-panel p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h4 class="fw-bold text-white mb-1">Welcome back, {{ current_user.full_name }}!</h4>
+        <p class="small text-white-50 mb-0">
+            Track uploaded resumes, AI match scores, shortlisted talent, and recruitment pipeline performance in real time.
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('screening') }}" class="btn btn-sm btn-talent"><i class="bi bi-cloud-upload me-1"></i> Screen Resumes</a>
+        <a href="{{ url_for('jobs_page') }}" class="btn btn-sm btn-outline-info"><i class="bi bi-briefcase me-1"></i> Manage Jobs ({{ stats.jobs_count }})</a>
+        <a href="{{ url_for('candidates_page') }}" class="btn btn-sm btn-outline-light"><i class="bi bi-people me-1"></i> Candidates</a>
+        <a href="{{ url_for('reports') }}" class="btn btn-sm btn-outline-success"><i class="bi bi-file-earmark-bar-graph me-1"></i> Reports</a>
+        {% if stats.total_candidates == 0 %}
+        <form method="POST" action="{{ url_for('load_samples') }}" class="d-inline">
+            <button type="submit" class="btn btn-sm btn-warning fw-semibold">
+                <i class="bi bi-magic me-1"></i> Screen 3 Sample Resumes
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 5 Required KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg">
+        <div class="kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-white-50 fw-semibold">Total Candidates</div>
+                    <div class="fs-2 fw-bold text-white mt-1">{{ stats.total_candidates }}</div>
+                </div>
+                <div class="kpi-icon bg-primary bg-opacity-25 text-info"><i class="bi bi-people-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg">
+        <div class="kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-white-50 fw-semibold">Resumes Uploaded</div>
+                    <div class="fs-2 fw-bold text-white mt-1">{{ stats.total_resumes }}</div>
+                </div>
+                <div class="kpi-icon bg-info bg-opacity-25 text-info"><i class="bi bi-file-earmark-arrow-up-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg">
+        <div class="kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-white-50 fw-semibold">Analyzed Resumes</div>
+                    <div class="fs-2 fw-bold text-info mt-1">{{ stats.analyzed_resumes }}</div>
+                    <div class="small text-white-50">Avg Match: {{ stats.avg_match }}%</div>
+                </div>
+                <div class="kpi-icon bg-indigo bg-opacity-25 text-primary" style="background: rgba(99,102,241,0.2);"><i class="bi bi-cpu-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg">
+        <div class="kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-white-50 fw-semibold">Shortlisted</div>
+                    <div class="fs-2 fw-bold text-success mt-1">{{ stats.shortlisted }}</div>
+                </div>
+                <div class="kpi-icon bg-success bg-opacity-25 text-success"><i class="bi bi-bookmark-check-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg">
+        <div class="kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="small text-white-50 fw-semibold">Rejected</div>
+                    <div class="fs-2 fw-bold text-danger mt-1">{{ stats.rejected }}</div>
+                </div>
+                <div class="kpi-icon bg-danger bg-opacity-25 text-danger"><i class="bi bi-x-circle-fill"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Resume Analysis Graphs -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="glass-panel p-4 h-100">
+            <h6 class="fw-bold text-white mb-3"><i class="bi bi-bar-chart-fill text-info me-2"></i>Resume Match Score Distribution</h6>
+            <div style="height: 250px;"><canvas id="matchRangeChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="glass-panel p-4 h-100">
+            <h6 class="fw-bold text-white mb-3"><i class="bi bi-pie-chart-fill text-info me-2"></i>Candidate Decision Breakdown</h6>
+            <div style="height: 250px;"><canvas id="statusPieChart"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- Candidate Statistics & Recent Activities -->
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="glass-panel p-0 overflow-hidden h-100">
+            <div class="p-3 border-bottom border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold text-white mb-0"><i class="bi bi-trophy-fill text-warning me-2"></i>Top Ranked Candidates</h6>
+                <a href="{{ url_for('candidates_page') }}" class="btn btn-sm btn-outline-info">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-dark-custom table-hover align-middle mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>Candidate</th>
+                            <th>Applied Role</th>
+                            <th>Match %</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in top_candidates %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('analysis', candidate_id=c.id) }}" class="fw-bold text-info text-decoration-none">{{ c.full_name }}</a>
+                                <div class="text-white-50">{{ c.email }}</div>
+                            </td>
+                            <td>{{ c.applied_job_role }}</td>
+                            <td>
+                                <span class="score-pill {% if c.match_score >= 75 %}score-high{% elif c.match_score >= 55 %}score-mid{% elif c.match_score >= 40 %}score-warn{% else %}score-low{% endif %}">
+                                    {{ c.match_score }}%
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge {% if c.status == 'Shortlisted' %}bg-success{% elif c.status == 'Rejected' %}bg-danger{% else %}bg-primary{% endif %}">
+                                    {{ c.status }}
+                                </span>
+                            </td>
+                            <td><a href="{{ url_for('analysis', candidate_id=c.id) }}" class="btn btn-sm btn-outline-light">Report</a></td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-white-50">
+                                No candidates screened yet. Click <strong>Screen Resumes</strong> or <strong>Screen 3 Sample Resumes</strong> above.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="glass-panel p-4 h-100">
+            <h6 class="fw-bold text-white mb-3"><i class="bi bi-activity text-info me-2"></i>Recent Activities</h6>
+            <div style="max-height: 290px; overflow-y: auto;">
+                {% for act in recent_activities %}
+                <div class="border-bottom border-secondary border-opacity-25 pb-2 mb-2 small">
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-semibold text-info">{{ act.action }}</span>
+                        <span class="text-white-50">{{ act.created_at }}</span>
+                    </div>
+                    <div class="text-white-50">{{ act.message }}</div>
+                </div>
+                {% else %}
+                <p class="small text-white-50 mb-0">No recent activities yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    Chart.defaults.color = "#cbd5e1";
+    const ranges = {{ score_ranges | tojson }};
+    const statuses = {{ status_breakdown | tojson }};
+
+    new Chart(document.getElementById("matchRangeChart"), {
+        type: "bar",
+        data: {
+            labels: Object.keys(ranges),
+            datasets: [{
+                label: "Candidates",
+                data: Object.values(ranges),
+                backgroundColor: ["#10b981", "#3b82f6", "#f59e0b", "#ef4444"],
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { color: "rgba(148,163,184,0.1)" } },
+                y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "rgba(148,163,184,0.1)" } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById("statusPieChart"), {
+        type: "doughnut",
+        data: {
+            labels: Object.keys(statuses),
+            datasets: [{
+                data: Object.values(statuses),
+                backgroundColor: ["#6366f1", "#10b981", "#ef4444"],
+                borderWidth: 0
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+    });
+});
+</script>
+{% endblock %}

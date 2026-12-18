@@ -1,0 +1,17 @@
+Neha Kulkarni
+neha.kulkarni@example.com | +91 9765432109
+
+Summary
+Data Analyst with 1.5 years of experience in SQL, Pandas, Power BI, and Python.
+
+Technical Skills
+Python, SQL, Pandas, NumPy, Power BI, Excel, Data Analysis, Statistics
+
+Soft Skills
+Communication, Attention to Detail, Presentation
+
+Work Experience
+Junior Data Analyst - FinMetrics (Jul 2023 - Present)
+
+Education
+Master of Science (M.Sc) in Data Science, 2023

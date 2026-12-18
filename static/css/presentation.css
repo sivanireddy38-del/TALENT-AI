@@ -1,0 +1,276 @@
+/* ==========================================================================
+   NEXORA AI — 6-Slide Full-Screen Presentation Shell
+   Supports distinct visual themes per slide + 01/06 progress HUD
+   ========================================================================== */
+
+:root {
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #030612;
+  color: #f8fafc;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Top Progress Bar */
+.pres-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(148, 163, 184, 0.18);
+  z-index: 60;
+}
+
+.pres-progress-fill {
+  height: 100%;
+  width: 16.6667%;
+  background: linear-gradient(90deg, #38bdf8, #8b5cf6, #f472b6);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
+  transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Top Presentation HUD */
+.pres-hud {
+  position: fixed;
+  top: 12px;
+  left: 0;
+  right: 0;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 55;
+  pointer-events: none;
+}
+
+.pres-hud > * {
+  pointer-events: auto;
+}
+
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(10, 15, 36, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  backdrop-filter: blur(14px);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  color: #f8fafc;
+}
+
+.brand-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #38bdf8, #a855f7);
+  box-shadow: 0 0 10px #38bdf8;
+}
+
+.slide-indicators {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(10, 15, 36, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  backdrop-filter: blur(14px);
+}
+
+.indicator-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ind-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(148, 163, 184, 0.4);
+  cursor: pointer;
+  transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ind-dot.active {
+  width: 26px;
+  background: linear-gradient(90deg, #38bdf8, #a855f7);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+}
+
+.ind-counter {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #38bdf8;
+  min-width: 44px;
+  text-align: right;
+}
+
+/* Horizontal 6-Slide Track */
+.presentation-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.slides-track {
+  display: flex;
+  width: 600vw;
+  height: 100vh;
+  transition: transform 0.74s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.slide-section {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  flex-shrink: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 72px 38px 82px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+.slide-section::-webkit-scrollbar {
+  width: 6px;
+}
+
+.slide-section::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+}
+
+/* Global Bottom Navigation Controls */
+.pres-bottom-nav {
+  position: fixed;
+  bottom: 20px;
+  left: 28px;
+  right: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 55;
+}
+
+.pres-bottom-nav > * {
+  pointer-events: auto;
+}
+
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.86rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  backdrop-filter: blur(12px);
+}
+
+.nav-btn svg {
+  width: 17px;
+  height: 17px;
+  transition: transform 0.25s ease;
+}
+
+.nav-btn-prev {
+  background: rgba(10, 15, 36, 0.78);
+  color: #e2e8f0;
+}
+
+.nav-btn-prev:hover:not(:disabled) {
+  border-color: #38bdf8;
+  transform: translateY(-2px);
+}
+
+.nav-btn-prev:hover:not(:disabled) svg {
+  transform: translateX(-3px);
+}
+
+.nav-btn-next {
+  background: linear-gradient(135deg, #7c3aed, #2563eb);
+  color: #ffffff;
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.42);
+}
+
+.nav-btn-next:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(56, 189, 248, 0.42);
+}
+
+.nav-btn-next:hover:not(:disabled) svg {
+  transform: translateX(3px);
+}
+
+.nav-btn:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+.kbd-hint {
+  font-size: 0.74rem;
+  color: #cbd5e1;
+  background: rgba(10, 15, 36, 0.74);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  padding: 6px 14px;
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+}
+
+@media (max-width: 768px) {
+  .pres-hud {
+    padding: 0 14px;
+  }
+  .slide-section {
+    padding: 66px 16px 80px;
+  }
+  .pres-bottom-nav {
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+  }
+  .kbd-hint {
+    display: none;
+  }
+  .nav-btn {
+    padding: 10px 16px;
+    font-size: 0.78rem;
+  }
+}

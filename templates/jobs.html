@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Job Management — TALENT AI{% endblock %}
+{% block page_title %}Job Management{% endblock %}
+{% block page_subtitle %}Add new job openings, edit requirements, delete jobs &amp; view applicants{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25 px-3 py-2 rounded-pill">
+        {{ jobs|length }} Job Openings
+    </span>
+    <button type="button" class="btn btn-talent" data-bs-toggle="modal" data-bs-target="#addJobModal">
+        <i class="bi bi-plus-circle me-1"></i> Add New Job
+    </button>
+</div>
+
+<div class="row g-4">
+    {% for jb in jobs %}
+    <div class="col-lg-6">
+        <div class="glass-panel glass-hover p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <h5 class="fw-bold text-white mb-1">{{ jb.title }}</h5>
+                        <div class="small text-info"><i class="bi bi-building me-1"></i>{{ jb.company_name }}</div>
+                    </div>
+                    <span class="badge bg-dark border border-secondary text-white-50">{{ jb.experience_required }} yrs exp</span>
+                </div>
+
+                <p class="small text-white-50 my-3">{{ jb.description }}</p>
+
+                <div class="mb-3">
+                    <div class="small fw-semibold text-white-50 mb-1">Required Skills:</div>
+                    {% for sk in jb.required_skills %}
+                    <span class="skill-chip">{{ sk }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <a href="{{ url_for('candidates_page', job_id=jb.id) }}" class="btn btn-sm btn-outline-info">
+                    <i class="bi bi-people me-1"></i> View Applicants ({{ jb.applicant_count }})
+                </a>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-light" data-bs-toggle="modal" data-bs-target="#editJobModal-{{ jb.id }}">
+                        <i class="bi bi-pencil me-1"></i> Edit Job
+                    </button>
+                    <form method="POST" action="{{ url_for('delete_job', job_id=jb.id) }}" onsubmit="return confirm('Delete this job opening?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Job Modal -->
+    <div class="modal fade" id="editJobModal-{{ jb.id }}" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content rounded-4">
+                <form method="POST" action="{{ url_for('edit_job', job_id=jb.id) }}">
+                    <div class="modal-header">
+                        <h6 class="modal-title fw-bold">Edit Job Opening</h6>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Job Title</label>
+                                <input type="text" name="title" class="form-control" value="{{ jb.title }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Company Name</label>
+                                <input type="text" name="company_name" class="form-control" value="{{ jb.company_name }}" required>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label small fw-semibold">Required Skills (comma-separated)</label>
+                                <input type="text" name="required_skills" class="form-control" value="{{ jb.required_skills|join(', ') }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Experience (Years)</label>
+                                <input type="number" step="0.5" min="0" name="experience_required" class="form-control" value="{{ jb.experience_required }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Job Description</label>
+                                <textarea name="description" class="form-control" rows="3" required>{{ jb.description }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-sm btn-talent">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="glass-panel p-5 text-center text-white-50">No jobs added yet. Click <strong>Add New Job</strong> to create one.</div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Add New Job Modal -->
+<div class="modal fade" id="addJobModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <form method="POST" action="{{ url_for('create_job') }}">
+                <div class="modal-header">
+                    <h6 class="modal-title fw-bold"><i class="bi bi-briefcase-fill text-info me-2"></i>Add New Job Opening</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Job Title</label>
+                            <input type="text" name="title" class="form-control" placeholder="Senior Python Developer" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Company Name</label>
+                            <input type="text" name="company_name" class="form-control" value="{{ current_user.company_name }}" required>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Required Skills (comma-separated)</label>
+                            <input type="text" name="required_skills" class="form-control" placeholder="Python, Flask, SQL, Docker, AWS" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Experience (Years)</label>
+                            <input type="number" step="0.5" min="0" name="experience_required" class="form-control" value="2">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Job Description</label>
+                            <textarea name="description" class="form-control" rows="3" placeholder="Enter role responsibilities and qualifications..." required></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-talent">Publish Job</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

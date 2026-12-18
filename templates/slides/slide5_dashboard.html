@@ -1,0 +1,247 @@
+<section class="slide-section slide-5-dash" id="slide-5" data-slide="4" aria-label="Slide 5: Live AI Resume Screening Dashboard">
+  <div class="s5-container">
+    <!-- Top Bar -->
+    <header class="s5-header">
+      <div>
+        <span class="s5-kicker">LIVE ANALYTICS WORKSPACE &bull; SQLITE + NLP ENGINE</span>
+        <h1 class="s5-title">AI Resume Screening Dashboard</h1>
+      </div>
+      <div class="s5-actions">
+        <button type="button" id="btn-load-samples" class="s5-btn-ghost">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Load Sample Resumes</span>
+        </button>
+        <button type="button" id="btn-all-clear" class="s5-btn-ghost s5-btn-danger" title="Clear all selected resumes and screening results">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          </svg>
+          <span>All Clear</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section class="s5-kpis" aria-label="Dashboard Overview">
+      <div class="s5-kpi">
+        <span class="s5-kpi-lbl">Total Uploaded</span>
+        <strong class="s5-kpi-val" id="stat-uploaded">0</strong>
+      </div>
+      <div class="s5-kpi">
+        <span class="s5-kpi-lbl">Analyzed</span>
+        <strong class="s5-kpi-val sky" id="stat-analyzed">0</strong>
+      </div>
+      <div class="s5-kpi">
+        <span class="s5-kpi-lbl">Shortlisted</span>
+        <strong class="s5-kpi-val emerald" id="stat-shortlisted">0</strong>
+      </div>
+      <div class="s5-kpi">
+        <span class="s5-kpi-lbl">Rejected</span>
+        <strong class="s5-kpi-val rose" id="stat-rejected">0</strong>
+      </div>
+      <div class="s5-kpi">
+        <span class="s5-kpi-lbl">Pending</span>
+        <strong class="s5-kpi-val amber" id="stat-pending">0</strong>
+      </div>
+      <div class="s5-kpi">
+        <span class="s5-kpi-lbl">Avg Match Score</span>
+        <strong class="s5-kpi-val indigo" id="stat-avg-score">0%</strong>
+      </div>
+    </section>
+
+    <!-- Charts + Upload Row -->
+    <section class="s5-top-grid">
+      <!-- Bulk Upload & Analyze -->
+      <div class="s5-card">
+        <div class="s5-card-head">
+          <h2>Bulk Upload &amp; Screen Resumes</h2>
+          <span class="s5-tag">PDF / DOCX &bull; MAX 1,000</span>
+        </div>
+        <form id="analyze-form" class="s5-upload-form" enctype="multipart/form-data">
+          <div class="s5-dropzone" id="resume-dropzone">
+            <input type="file" id="resume-file" name="resumes" accept=".pdf,.docx" multiple hidden />
+            <p class="s5-drop-title" id="dropzone-filename">Drop up to 1,000 PDF / DOCX resumes here or click to browse</p>
+            <span class="s5-drop-sub">Multiple selection &amp; duplicate protection &bull; PyMuPDF &amp; python-docx</span>
+          </div>
+
+          <div class="s5-selected-bar" id="selected-files-bar" hidden>
+            <span class="s5-selected-count" id="selected-count-badge">0 / 1,000 selected</span>
+            <button type="button" id="btn-clear-files" class="s5-clear-btn">Clear All</button>
+          </div>
+          <div class="s5-file-queue" id="selected-files-list" hidden></div>
+
+          <div class="s5-form-two">
+            <input type="text" id="job-role-input" name="job_role" value="AI / Machine Learning Engineer" placeholder="Target Role" />
+            <input type="number" id="exp-req-input" name="experience_required" value="2" min="0" max="20" step="0.5" title="Minimum Years Experience" />
+          </div>
+          <textarea id="required-skills-input" name="required_skills" rows="2" placeholder="Required skills (comma-separated)">Python, Machine Learning, NLP, Flask, SQL, Docker, AWS</textarea>
+          <div class="s5-presets" id="job-presets"></div>
+          <div id="upload-feedback" class="s5-feedback" role="status"></div>
+          <button type="submit" id="btn-analyze-resume" class="s5-btn-primary">
+            <span class="s5-spinner" aria-hidden="true"></span>
+            <span id="btn-analyze-label">Analyze Resumes</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Interactive Pie Chart -->
+      <div class="s5-card">
+        <div class="s5-card-head">
+          <h2>Screening Status Breakdown</h2>
+          <span class="s5-tag">Pie Chart</span>
+        </div>
+        <div class="s5-chart-box">
+          <canvas id="screening-pie-chart"></canvas>
+        </div>
+        <div class="s5-pie-legend">
+          <span><i class="dot emerald"></i>Shortlisted (<b id="leg-shortlisted">0</b>)</span>
+          <span><i class="dot rose"></i>Rejected (<b id="leg-rejected">0</b>)</span>
+          <span><i class="dot amber"></i>Pending (<b id="leg-pending">0</b>)</span>
+        </div>
+      </div>
+
+      <!-- Candidate Score Comparison Bar Chart -->
+      <div class="s5-card">
+        <div class="s5-card-head">
+          <h2>Candidate Score Comparison</h2>
+          <span class="s5-tag">Bar Chart</span>
+        </div>
+        <div class="s5-chart-box">
+          <canvas id="candidate-bar-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Bulk Processing Progress Tracker -->
+    <section class="s5-card s5-bulk-progress" id="bulk-progress-panel" hidden aria-label="Bulk Processing Progress">
+      <div class="s5-card-head">
+        <div class="s5-bp-title-wrap">
+          <h2>Bulk Screening Progress</h2>
+          <span class="s5-status-pill status-Pending" id="bulk-batch-status">Initializing</span>
+        </div>
+        <span class="s5-bp-pct" id="bulk-progress-pct">0%</span>
+      </div>
+
+      <div class="s5-progress-track">
+        <div class="s5-progress-fill" id="bulk-progress-fill" style="width: 0%;"></div>
+      </div>
+
+      <div class="s5-bp-metrics">
+        <div class="s5-bp-stat">
+          <span>Total Selected</span>
+          <strong id="bp-total">0</strong>
+        </div>
+        <div class="s5-bp-stat">
+          <span>Uploaded Successfully</span>
+          <strong id="bp-uploaded" class="sky">0</strong>
+        </div>
+        <div class="s5-bp-stat">
+          <span>Currently Processing</span>
+          <strong id="bp-processing" class="amber">0</strong>
+        </div>
+        <div class="s5-bp-stat">
+          <span>Analyzed Successfully</span>
+          <strong id="bp-analyzed" class="emerald">0</strong>
+        </div>
+        <div class="s5-bp-stat">
+          <span>Failed</span>
+          <strong id="bp-failed" class="rose">0</strong>
+        </div>
+        <div class="s5-bp-stat">
+          <span>Remaining Resumes</span>
+          <strong id="bp-remaining">0</strong>
+        </div>
+      </div>
+
+      <div class="s5-bp-errors" id="bulk-errors-wrap" hidden>
+        <div class="s5-bp-errors-head">
+          <span>Upload &amp; Processing Errors</span>
+          <button type="button" id="btn-retry-all" class="s5-retry-btn">Retry All Failed</button>
+        </div>
+        <div class="s5-bp-error-list" id="bulk-errors-list"></div>
+      </div>
+    </section>
+
+    <!-- Candidate Inspector & Spotlight Row -->
+    <section class="s5-mid-grid">
+      <div class="s5-card">
+        <div class="s5-card-head">
+          <h2>Candidate Profile &amp; Skill Matching</h2>
+          <span class="s5-tag" id="analysis-filename">—</span>
+        </div>
+        <div class="s5-inspector-top">
+          <div class="s5-ring-wrap">
+            <svg viewBox="0 0 120 120">
+              <circle class="s5-ring-bg" cx="60" cy="60" r="48" />
+              <circle class="s5-ring-fill" id="spotlight-ring-circle" cx="60" cy="60" r="48" />
+            </svg>
+            <div class="s5-ring-val">
+              <strong id="spotlight-score-val">0%</strong>
+              <span id="score-rank-badge">Rank —</span>
+            </div>
+          </div>
+          <div class="s5-meta-grid">
+            <div><label>Name</label><strong id="an-name">—</strong></div>
+            <div><label>Email</label><strong id="an-email">—</strong></div>
+            <div><label>Phone</label><strong id="an-phone">—</strong></div>
+            <div><label>Experience</label><strong id="an-exp-years">—</strong></div>
+          </div>
+        </div>
+
+        <div class="s5-skills-split">
+          <div>
+            <label>Matching Skills</label>
+            <div class="s5-chips" id="an-match-skills"></div>
+          </div>
+          <div>
+            <label>Missing Skills</label>
+            <div class="s5-chips" id="an-miss-skills"></div>
+          </div>
+        </div>
+
+        <div class="s5-report-box">
+          <div class="s5-report-head">
+            <label>AI Screening Report &amp; Recommendation</label>
+            <div style="display:flex;align-items:center;gap:8px;">
+              {% if current_user %}
+              <a href="#" id="btn-view-full-profile" class="s5-preset-btn" style="text-decoration:none;display:none;" target="_blank">Full Profile &rarr;</a>
+              {% endif %}
+              <span class="s5-status-pill" id="rep-status-badge">Pending</span>
+            </div>
+          </div>
+          <p id="rep-summary">Select a candidate card below or upload a resume to inspect the AI screening report.</p>
+          <strong class="s5-decision" id="rep-decision">—</strong>
+        </div>
+      </div>
+
+      <!-- Candidate Ranking Cards -->
+      <div class="s5-card">
+        <div class="s5-card-head">
+          <h2>Ranked Candidates</h2>
+          <div class="s5-filters" id="candidate-filters">
+            <button type="button" class="s5-fbtn active" data-filter="ALL">All</button>
+            <button type="button" class="s5-fbtn" data-filter="Shortlisted">Shortlisted</button>
+            <button type="button" class="s5-fbtn" data-filter="Pending">Pending</button>
+            <button type="button" class="s5-fbtn" data-filter="Rejected">Rejected</button>
+          </div>
+        </div>
+        <div class="s5-cand-search-wrap">
+          <input type="text" id="candidate-search" class="s5-cand-search" placeholder="Search ranked candidates by name, email, role, or filename..." />
+        </div>
+        <div class="s5-cand-list" id="candidate-cards-grid"></div>
+        <div class="s5-pagination" id="candidate-pagination" hidden>
+          <button type="button" id="btn-page-prev" class="s5-page-btn">&larr; Prev</button>
+          <span id="page-info" class="s5-page-info">Page 1 of 1</span>
+          <button type="button" id="btn-page-next" class="s5-page-btn">Next &rarr;</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>

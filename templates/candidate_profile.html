@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ candidate.full_name }} — Candidate Profile{% endblock %}
+{% block page_title %}Candidate Profile{% endblock %}
+{% block page_subtitle %}Detailed resume profile, AI match evaluation &amp; hiring actions{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="glass-panel p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h4 class="fw-bold text-white mb-1">{{ candidate.full_name }}</h4>
+                    <span class="badge {% if candidate.status == 'Shortlisted' %}bg-success{% elif candidate.status == 'Rejected' %}bg-danger{% else %}bg-primary{% endif %}">
+                        {{ candidate.status }}
+                    </span>
+                </div>
+                <span class="score-pill {% if candidate.match_score >= 75 %}score-high{% elif candidate.match_score >= 55 %}score-mid{% elif candidate.match_score >= 40 %}score-warn{% else %}score-low{% endif %} fs-6">
+                    {{ candidate.match_score }}%
+                </span>
+            </div>
+
+            <ul class="list-unstyled small text-white-50 mb-4">
+                <li class="mb-2"><i class="bi bi-briefcase text-info me-2"></i><strong class="text-white">Applied Role:</strong> {{ candidate.applied_job_role }}</li>
+                <li class="mb-2"><i class="bi bi-envelope text-info me-2"></i><strong class="text-white">Email:</strong> {{ candidate.email }}</li>
+                <li class="mb-2"><i class="bi bi-telephone text-info me-2"></i><strong class="text-white">Phone:</strong> {{ candidate.phone }}</li>
+                <li class="mb-2"><i class="bi bi-clock-history text-info me-2"></i><strong class="text-white">Experience:</strong> {{ candidate.experience_years }} yrs</li>
+                <li><i class="bi bi-file-earmark text-info me-2"></i><strong class="text-white">File:</strong> {{ candidate.original_filename }}</li>
+            </ul>
+
+            <div class="d-grid gap-2">
+                <form method="POST" action="{{ url_for('update_candidate_status', candidate_id=candidate.id) }}">
+                    <input type="hidden" name="status" value="Shortlisted">
+                    <button type="submit" class="btn btn-success w-100"><i class="bi bi-bookmark-check me-1"></i> Shortlist Candidate</button>
+                </form>
+                <form method="POST" action="{{ url_for('update_candidate_status', candidate_id=candidate.id) }}">
+                    <input type="hidden" name="status" value="Rejected">
+                    <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-x-circle me-1"></i> Reject Candidate</button>
+                </form>
+                <a href="{{ url_for('analysis', candidate_id=candidate.id) }}" class="btn btn-outline-info w-100">
+                    <i class="bi bi-stars me-1"></i> View AI Analysis Report
+                </a>
+                <form method="POST" action="{{ url_for('delete_candidate', candidate_id=candidate.id) }}" onsubmit="return confirm('Delete this candidate permanently?');">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary w-100 mt-1"><i class="bi bi-trash me-1"></i> Delete Record</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="glass-panel p-4 mb-4">
+            <h6 class="fw-bold text-white mb-2"><i class="bi bi-robot text-info me-2"></i>AI Evaluation &amp; Recommendation</h6>
+            <div class="small text-info fw-semibold mb-1">{{ candidate.recommendation }}</div>
+            <p class="small text-white-50 mb-3">{{ candidate.ai_summary }}</p>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="small fw-semibold text-success mb-1">Matching Skills</div>
+                    {% for sk in candidate.matching_skills %}<span class="skill-chip skill-chip-match">{{ sk }}</span>{% else %}<span class="small text-white-50">None</span>{% endfor %}
+                </div>
+                <div class="col-md-6">
+                    <div class="small fw-semibold text-danger mb-1">Missing Skills</div>
+                    {% for sk in candidate.missing_skills %}<span class="skill-chip skill-chip-missing">{{ sk }}</span>{% else %}<span class="small text-success">None</span>{% endfor %}
+                </div>
+            </div>
+
+            <hr class="border-secondary border-opacity-25 my-3">
+            <div class="row g-3 small text-white-50">
+                <div class="col-md-6">
+                    <div class="fw-semibold text-white mb-1">Education Details</div>
+                    <ul class="ps-3 mb-0">{% for ed in candidate.education %}<li>{{ ed }}</li>{% else %}<li>Not detected</li>{% endfor %}</ul>
+                </div>
+                <div class="col-md-6">
+                    <div class="fw-semibold text-white mb-1">Work Experience</div>
+                    <ul class="ps-3 mb-0">{% for wx in candidate.work_experience %}<li>{{ wx }}</li>{% else %}<li>Not detected</li>{% endfor %}</ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-panel p-4">
+            <h6 class="fw-bold text-white mb-2"><i class="bi bi-file-earmark-text text-info me-2"></i>Resume Document Text</h6>
+            <pre class="p-3 rounded-3 border border-secondary border-opacity-25 small text-white-50 mb-0" style="background: rgba(7,11,25,0.7); white-space: pre-wrap; max-height: 360px; overflow-y: auto;">{{ candidate.raw_text }}</pre>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,315 @@
+<section class="slide-section slide-3" id="slide-3" data-slide="2" aria-label="Slide 3: AI Resume Screening Dashboard">
+  <div class="dash-container">
+    <!-- Top Dashboard Header -->
+    <header class="dash-header">
+      <div>
+        <span class="dash-kicker">LIVE AI RECRUITMENT ENGINE</span>
+        <h1 class="dash-title">AI Resume Screening Dashboard</h1>
+      </div>
+      <div class="dash-header-actions">
+        <button type="button" id="btn-load-samples" class="btn-secondary-glass" title="Analyze sample resumes from workspace">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Load Sample Resumes</span>
+        </button>
+        <button type="button" class="nav-btn nav-btn-back" data-action="prev-slide" aria-label="Back to Slide 2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>Back</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. DASHBOARD OVERVIEW (KPI Cards) -->
+    <section class="kpi-grid" aria-label="Dashboard Overview">
+      <div class="kpi-card glass-card">
+        <div class="kpi-icon kpi-cyan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+        </div>
+        <div>
+          <span class="kpi-label">Total Resumes Uploaded</span>
+          <strong class="kpi-value" id="stat-uploaded">0</strong>
+        </div>
+      </div>
+
+      <div class="kpi-card glass-card">
+        <div class="kpi-icon kpi-purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <div>
+          <span class="kpi-label">Total Resumes Analyzed</span>
+          <strong class="kpi-value" id="stat-analyzed">0</strong>
+        </div>
+      </div>
+
+      <div class="kpi-card glass-card">
+        <div class="kpi-icon kpi-emerald">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+        </div>
+        <div>
+          <span class="kpi-label">Shortlisted Candidates</span>
+          <strong class="kpi-value" id="stat-shortlisted">0</strong>
+        </div>
+      </div>
+
+      <div class="kpi-card glass-card">
+        <div class="kpi-icon kpi-rose">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" y1="9" x2="9" y2="15"></line>
+            <line x1="9" y1="9" x2="15" y2="15"></line>
+          </svg>
+        </div>
+        <div>
+          <span class="kpi-label">Rejected Candidates</span>
+          <strong class="kpi-value" id="stat-rejected">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 2: Upload Section + Pie Chart + Circular Matching Score Spotlight -->
+    <section class="dash-top-row">
+      <!-- 7. RESUME UPLOAD -->
+      <div class="panel-card glass-card upload-panel">
+        <div class="panel-head">
+          <h2>Resume Upload &amp; AI Analysis</h2>
+          <span class="panel-badge">PDF / DOCX</span>
+        </div>
+
+        <form id="analyze-form" class="upload-form" enctype="multipart/form-data">
+          <div class="dropzone" id="resume-dropzone">
+            <input type="file" id="resume-file" name="resume" accept=".pdf,.docx,.doc,.txt" hidden />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="drop-icon">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <p class="drop-title" id="dropzone-filename">Click or drag &amp; drop resume (PDF, DOCX)</p>
+            <span class="drop-sub">Max 10 MB &bull; Real NLP &amp; TF-IDF Extraction</span>
+          </div>
+
+          <div class="form-row-two">
+            <div class="form-group">
+              <label for="job-role-input">Target Job Role</label>
+              <input type="text" id="job-role-input" name="job_role" value="AI / Machine Learning Engineer" placeholder="e.g., AI / Machine Learning Engineer" />
+            </div>
+            <div class="form-group">
+              <label for="exp-req-input">Min Experience (Yrs)</label>
+              <input type="number" id="exp-req-input" name="experience_required" value="2" min="0" max="20" step="0.5" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="required-skills-input">Required Job Skills (comma-separated)</label>
+            <textarea id="required-skills-input" name="required_skills" rows="2" placeholder="Python, Machine Learning, NLP, Flask, SQL, Docker, AWS">Python, Machine Learning, NLP, Flask, SQL, Docker, AWS</textarea>
+          </div>
+
+          <div class="preset-row" id="job-presets"></div>
+
+          <div id="upload-feedback" class="upload-feedback" role="status" aria-live="polite"></div>
+
+          <button type="submit" id="btn-analyze-resume" class="btn-analyze">
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span class="btn-text">Analyze Resume</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- 3. PIE CHART -->
+      <div class="panel-card glass-card chart-panel">
+        <div class="panel-head">
+          <h2>Screening Distribution</h2>
+          <span class="panel-badge">Interactive</span>
+        </div>
+        <div class="pie-wrap">
+          <canvas id="screening-pie-chart"></canvas>
+        </div>
+        <div class="pie-legend-custom">
+          <div class="leg-item"><span class="dot emerald"></span> Shortlisted (<strong id="leg-shortlisted">0</strong>)</div>
+          <div class="leg-item"><span class="dot rose"></span> Rejected (<strong id="leg-rejected">0</strong>)</div>
+          <div class="leg-item"><span class="dot amber"></span> Pending (<strong id="leg-pending">0</strong>)</div>
+        </div>
+      </div>
+
+      <!-- 4. MATCHING SCORE (Circular Progress Indicator) -->
+      <div class="panel-card glass-card score-panel">
+        <div class="panel-head">
+          <h2>Matching Score</h2>
+          <span class="panel-badge" id="score-rank-badge">Rank #1</span>
+        </div>
+        <div class="spotlight-score-body">
+          <div class="circular-progress-lg" id="spotlight-ring">
+            <svg viewBox="0 0 140 140">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#a855f7" />
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="70" cy="70" r="56" />
+              <circle class="ring-fill" id="spotlight-ring-circle" cx="70" cy="70" r="56" stroke="url(#ringGrad)" />
+            </svg>
+            <div class="ring-center-text">
+              <strong id="spotlight-score-val">0%</strong>
+              <span>Overall Match</span>
+            </div>
+          </div>
+
+          <div class="spotlight-candidate-meta">
+            <h3 id="spotlight-name">No Candidate Selected</h3>
+            <p id="spotlight-role">Upload a resume to begin</p>
+            <div class="mini-bars">
+              <div class="mini-bar-row">
+                <span>Skills Alignment</span>
+                <strong id="spotlight-skill-score">0%</strong>
+              </div>
+              <div class="mini-bar-track"><div class="mini-bar-fill cyan" id="bar-skill"></div></div>
+
+              <div class="mini-bar-row">
+                <span>TF-IDF Semantic</span>
+                <strong id="spotlight-tfidf-score">0%</strong>
+              </div>
+              <div class="mini-bar-track"><div class="mini-bar-fill purple" id="bar-tfidf"></div></div>
+
+              <div class="mini-bar-row">
+                <span>Experience Fit</span>
+                <strong id="spotlight-exp-score">0%</strong>
+              </div>
+              <div class="mini-bar-track"><div class="mini-bar-fill emerald" id="bar-exp"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 3: 2. RESUME SCREENING ANALYSIS + 6. AI SCREENING REPORT -->
+    <section class="dash-mid-row">
+      <!-- 2. RESUME SCREENING ANALYSIS -->
+      <div class="panel-card glass-card analysis-panel">
+        <div class="panel-head">
+          <h2>Resume Screening Analysis</h2>
+          <span class="panel-badge" id="analysis-filename">—</span>
+        </div>
+
+        <div class="analysis-grid">
+          <div class="analysis-field">
+            <span class="field-label">Candidate Name</span>
+            <strong class="field-val" id="an-name">—</strong>
+          </div>
+          <div class="analysis-field">
+            <span class="field-label">Email Address</span>
+            <strong class="field-val" id="an-email">—</strong>
+          </div>
+          <div class="analysis-field">
+            <span class="field-label">Phone Number</span>
+            <strong class="field-val" id="an-phone">—</strong>
+          </div>
+          <div class="analysis-field">
+            <span class="field-label">Experience Detected</span>
+            <strong class="field-val" id="an-exp-years">—</strong>
+          </div>
+
+          <div class="analysis-field full">
+            <span class="field-label">Education Details</span>
+            <ul class="detail-list" id="an-education"><li>—</li></ul>
+          </div>
+
+          <div class="analysis-field full">
+            <span class="field-label">Work Experience</span>
+            <ul class="detail-list" id="an-work"><li>—</li></ul>
+          </div>
+
+          <div class="analysis-field full">
+            <span class="field-label">Technical Skills</span>
+            <div class="chip-wrap" id="an-tech-skills"></div>
+          </div>
+
+          <div class="analysis-field full">
+            <span class="field-label">Required Skills</span>
+            <div class="chip-wrap" id="an-req-skills"></div>
+          </div>
+
+          <div class="analysis-field">
+            <span class="field-label">Matching Skills</span>
+            <div class="chip-wrap" id="an-match-skills"></div>
+          </div>
+
+          <div class="analysis-field">
+            <span class="field-label">Missing Skills</span>
+            <div class="chip-wrap" id="an-miss-skills"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. AI SCREENING REPORT -->
+      <div class="panel-card glass-card report-panel">
+        <div class="panel-head">
+          <h2>AI Screening Report</h2>
+          <span class="panel-badge" id="rep-status-badge">Pending</span>
+        </div>
+
+        <div class="report-blocks">
+          <div class="report-box">
+            <span class="field-label">Resume Analysis Summary</span>
+            <p id="rep-summary">Select or upload a candidate resume to view the automated AI screening summary.</p>
+          </div>
+
+          <div class="report-box">
+            <span class="field-label">Skill Matching Results</span>
+            <p id="rep-skill-results">—</p>
+          </div>
+
+          <div class="report-box-row">
+            <div class="report-box">
+              <span class="field-label">Candidate Ranking</span>
+              <strong class="report-highlight" id="rep-ranking">—</strong>
+            </div>
+            <div class="report-box">
+              <span class="field-label">AI Recommendation</span>
+              <strong class="report-highlight cyan" id="rep-recommendation">—</strong>
+            </div>
+          </div>
+
+          <div class="report-box">
+            <span class="field-label">Shortlisting Decision</span>
+            <strong class="report-decision" id="rep-decision">—</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 4: 5. CANDIDATE DETAILS -->
+    <section class="panel-card glass-card candidates-section">
+      <div class="panel-head">
+        <div>
+          <h2>Candidate Details &amp; Ranking</h2>
+          <p class="panel-sub">Click any candidate card to inspect full Resume Screening Analysis &amp; AI Report</p>
+        </div>
+        <div class="filter-pills" id="candidate-filters">
+          <button type="button" class="filter-btn active" data-filter="ALL">All</button>
+          <button type="button" class="filter-btn" data-filter="Shortlisted">Shortlisted</button>
+          <button type="button" class="filter-btn" data-filter="Pending">Pending</button>
+          <button type="button" class="filter-btn" data-filter="Rejected">Rejected</button>
+        </div>
+      </div>
+
+      <div class="candidate-cards-grid" id="candidate-cards-grid">
+        <!-- Populated dynamically from /api/dashboard -->
+      </div>
+    </section>
+  </div>
+</section>

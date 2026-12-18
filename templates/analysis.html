@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}AI Resume Analysis — TALENT AI{% endblock %}
+{% block page_title %}AI Resume Analysis Results{% endblock %}
+{% block page_subtitle %}Candidate scoring breakdown, skill matching, ranking &amp; shortlisting recommendation{% endblock %}
+
+{% block content %}
+<div class="glass-panel p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <form method="GET" class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 480px;">
+        <label class="small fw-semibold text-white-50 text-nowrap">Select Analyzed Candidate:</label>
+        <select class="form-select form-select-sm" onchange="if(this.value) window.location='/analysis/' + this.value;">
+            {% for c in candidates %}
+            <option value="{{ c.id }}" {% if selected and selected.id == c.id %}selected{% endif %}>
+                {{ c.full_name }} — {{ c.match_score }}% ({{ c.applied_job_role }})
+            </option>
+            {% endfor %}
+        </select>
+    </form>
+    {% if selected %}
+    <div class="d-flex gap-2">
+        <form method="POST" action="{{ url_for('update_candidate_status', candidate_id=selected.id) }}" class="d-inline">
+            <input type="hidden" name="status" value="Shortlisted">
+            <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-bookmark-check me-1"></i> Shortlist</button>
+        </form>
+        <form method="POST" action="{{ url_for('update_candidate_status', candidate_id=selected.id) }}" class="d-inline">
+            <input type="hidden" name="status" value="Rejected">
+            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle me-1"></i> Reject</button>
+        </form>
+        <a href="{{ url_for('candidate_profile', candidate_id=selected.id) }}" class="btn btn-sm btn-outline-info">Full Profile</a>
+    </div>
+    {% endif %}
+</div>
+
+{% if selected %}
+<!-- Top Score Cards & Progress Bars -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="kpi-card h-100">
+            <div class="small text-white-50">Resume Match Score</div>
+            <div class="fs-1 fw-bold text-info">{{ selected.match_score }}%</div>
+            <div class="progress mt-2" style="height: 8px; background: rgba(15,23,42,0.8);">
+                <div class="progress-bar bg-info" style="width: {{ selected.match_score }}%;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card h-100">
+            <div class="small text-white-50">Candidate Ranking</div>
+            <div class="fs-1 fw-bold text-warning">#{{ rank_pos }} <span class="fs-6 text-white-50">/ {{ total_ranked }}</span></div>
+            <div class="small text-white-50 mt-1">Applied: {{ selected.applied_job_role }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card h-100">
+            <div class="small text-white-50">Skill Alignment</div>
+            <div class="fs-1 fw-bold text-success">{{ selected.skill_score }}%</div>
+            <div class="progress mt-2" style="height: 8px; background: rgba(15,23,42,0.8);">
+                <div class="progress-bar bg-success" style="width: {{ selected.skill_score }}%;"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card h-100">
+            <div class="small text-white-50">TF-IDF Semantic Similarity</div>
+            <div class="fs-1 fw-bold" style="color: #a78bfa;">{{ selected.tfidf_score }}%</div>
+            <div class="progress mt-2" style="height: 8px; background: rgba(15,23,42,0.8);">
+                <div class="progress-bar" style="background: #8b5cf6; width: {{ selected.tfidf_score }}%;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Candidate Details & Recommendation -->
+    <div class="col-lg-5">
+        <div class="glass-panel p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h4 class="fw-bold text-white mb-1">{{ selected.full_name }}</h4>
+                    <span class="badge {% if selected.status == 'Shortlisted' %}bg-success{% elif selected.status == 'Rejected' %}bg-danger{% else %}bg-primary{% endif %}">
+                        {{ selected.status }}
+                    </span>
+                </div>
+                <span class="badge bg-dark border border-secondary text-white-50">{{ selected.original_filename }}</span>
+            </div>
+
+            <ul class="list-unstyled small text-white-50 mb-3">
+                <li class="mb-2"><i class="bi bi-envelope text-info me-2"></i><strong class="text-white">Email:</strong> {{ selected.email }}</li>
+                <li class="mb-2"><i class="bi bi-telephone text-info me-2"></i><strong class="text-white">Phone:</strong> {{ selected.phone }}</li>
+                <li class="mb-2"><i class="bi bi-briefcase text-info me-2"></i><strong class="text-white">Experience:</strong> {{ selected.experience_years }} years (Exp Match: {{ selected.experience_score }}%)</li>
+            </ul>
+
+            <div class="p-3 rounded-3 border border-info border-opacity-50 mb-3" style="background: rgba(59, 130, 246, 0.12);">
+                <div class="small fw-bold text-info mb-1"><i class="bi bi-award-fill me-1"></i> Shortlisting Recommendation</div>
+                <div class="fw-semibold text-white">{{ selected.recommendation }}</div>
+            </div>
+
+            <div class="p-3 rounded-3 border border-secondary border-opacity-50" style="background: rgba(15, 23, 42, 0.6);">
+                <div class="small fw-bold text-white mb-1"><i class="bi bi-robot text-info me-1"></i> AI-Generated Summary</div>
+                <div class="small text-white-50">{{ selected.ai_summary }}</div>
+            </div>
+        </div>
+
+        <div class="glass-panel p-4">
+            <h6 class="fw-bold text-white mb-2"><i class="bi bi-mortarboard text-info me-2"></i>Education Details</h6>
+            <ul class="small text-white-50 ps-3 mb-3">
+                {% for ed in selected.education %}
+                <li>{{ ed }}</li>
+                {% else %}
+                <li>No formal degree lines detected.</li>
+                {% endfor %}
+            </ul>
+
+            <h6 class="fw-bold text-white mb-2"><i class="bi bi-building text-info me-2"></i>Work Experience</h6>
+            <ul class="small text-white-50 ps-3 mb-0">
+                {% for wx in selected.work_experience %}
+                <li>{{ wx }}</li>
+                {% else %}
+                <li>No role lines detected.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Right Column: Skills Breakdown & Preview -->
+    <div class="col-lg-7">
+        <div class="glass-panel p-4 mb-4">
+            <h6 class="fw-bold text-white mb-3"><i class="bi bi-check2-square text-info me-2"></i>Skills Comparison</h6>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="small fw-semibold text-success mb-1">Matching Skills ({{ selected.matching_skills|length }})</div>
+                    <div>
+                        {% for sk in selected.matching_skills %}
+                        <span class="skill-chip skill-chip-match">{{ sk }}</span>
+                        {% else %}
+                        <span class="small text-white-50">No required skills matched.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="small fw-semibold text-danger mb-1">Missing Skills ({{ selected.missing_skills|length }})</div>
+                    <div>
+                        {% for sk in selected.missing_skills %}
+                        <span class="skill-chip skill-chip-missing">{{ sk }}</span>
+                        {% else %}
+                        <span class="small text-success">Zero skill gaps!</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-secondary border-opacity-25 my-3">
+            <div class="small fw-semibold text-white-50 mb-1">Technical Skills Detected ({{ selected.technical_skills|length }})</div>
+            <div class="mb-3">
+                {% for sk in selected.technical_skills %}
+                <span class="skill-chip">{{ sk }}</span>
+                {% else %}
+                <span class="small text-white-50">None detected</span>
+                {% endfor %}
+            </div>
+
+            <div class="small fw-semibold text-white-50 mb-1">All Extracted Skills ({{ selected.extracted_skills|length }})</div>
+            <div>
+                {% for sk in selected.extracted_skills %}
+                <span class="skill-chip">{{ sk }}</span>
+                {% else %}
+                <span class="small text-white-50">None detected</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="glass-panel p-4">
+            <h6 class="fw-bold text-white mb-2"><i class="bi bi-file-earmark-text text-info me-2"></i>Extracted Resume Text</h6>
+            <pre class="p-3 rounded-3 border border-secondary border-opacity-25 small text-white-50 mb-0" style="background: rgba(7,11,25,0.7); white-space: pre-wrap; max-height: 330px; overflow-y: auto;">{{ selected.raw_text }}</pre>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="glass-panel p-5 text-center">
+    <i class="bi bi-stars display-4 text-info d-block mb-2"></i>
+    <h5 class="text-white">No Analyzed Resumes Yet</h5>
+    <p class="small text-white-50">Upload and analyze resumes on the Resume Screening page to view detailed AI reports.</p>
+    <a href="{{ url_for('screening') }}" class="btn btn-talent">Go to Resume Screening</a>
+</div>
+{% endif %}
+{% endblock %}

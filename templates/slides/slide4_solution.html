@@ -1,0 +1,111 @@
+<section class="slide-section slide-4-solution" id="slide-4" data-slide="3" aria-label="Slide 4: Our AI Solution">
+  <div class="s4-container">
+    <header class="s4-header">
+      <span class="s4-badge">OUR AI SOLUTION &bull; AUTOMATED INTELLIGENCE PIPELINE</span>
+      <h1 class="s4-title">How NEXORA AI Screens Resumes</h1>
+      <p class="s4-subtitle">
+        A 5-stage connected NLP &amp; Machine Learning workflow that converts raw resumes into ranked hiring decisions in real time.
+      </p>
+    </header>
+
+    <!-- Connected 5-Stage Animated Workflow -->
+    <div class="s4-pipeline-wrap">
+      <svg class="s4-connector-svg" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="flowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#10b981" />
+            <stop offset="50%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#818cf8" />
+          </linearGradient>
+        </defs>
+        <line x1="60" y1="20" x2="940" y2="20" stroke="rgba(56,189,248,0.22)" stroke-width="3" />
+        <line x1="60" y1="20" x2="940" y2="20" stroke="url(#flowGrad)" stroke-width="3" stroke-dasharray="18 14" class="s4-flow-line" />
+      </svg>
+
+      <div class="s4-stages" id="s4-stages">
+        <button type="button" class="s4-stage active" data-stage="0">
+          <span class="s4-step">01</span>
+          <div class="s4-node">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <h3>Resume Upload</h3>
+          <p>PDF, DOCX &amp; TXT</p>
+        </button>
+
+        <button type="button" class="s4-stage" data-stage="1">
+          <span class="s4-step">02</span>
+          <div class="s4-node">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+          </div>
+          <h3>Info Extraction</h3>
+          <p>spaCy NER &amp; Parsers</p>
+        </button>
+
+        <button type="button" class="s4-stage" data-stage="2">
+          <span class="s4-step">03</span>
+          <div class="s4-node">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+          </div>
+          <h3>Skill Matching</h3>
+          <p>Required vs Missing</p>
+        </button>
+
+        <button type="button" class="s4-stage" data-stage="3">
+          <span class="s4-step">04</span>
+          <div class="s4-node">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M12 6v6l4 2"></path>
+            </svg>
+          </div>
+          <h3>Candidate Scoring</h3>
+          <p>TF-IDF Cosine + Exp</p>
+        </button>
+
+        <button type="button" class="s4-stage" data-stage="4">
+          <span class="s4-step">05</span>
+          <div class="s4-node">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 20V10"></path>
+              <path d="M18 20V4"></path>
+              <path d="M6 20v-4"></path>
+            </svg>
+          </div>
+          <h3>Smart Ranking</h3>
+          <p>Shortlist &amp; Report</p>
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive Stage Detail Card -->
+    <div class="s4-detail-card" id="s4-detail-card">
+      <div class="s4-detail-left">
+        <span class="s4-detail-tag" id="s4-detail-tag">STAGE 01 &bull; INGESTION</span>
+        <h2 id="s4-detail-title">Multi-Format Resume Upload</h2>
+        <p id="s4-detail-desc">
+          Recruiters upload single or batch resumes in PDF, DOCX, DOC, or TXT format alongside target job skills. Files are validated, securely stored, and queued for instant text extraction.
+        </p>
+      </div>
+      <div class="s4-detail-tech">
+        <span class="s4-tech-label">UNDER THE HOOD</span>
+        <div class="s4-tech-chips" id="s4-detail-chips">
+          <span>Flask Multipart</span>
+          <span>PyMuPDF (fitz)</span>
+          <span>python-docx</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
